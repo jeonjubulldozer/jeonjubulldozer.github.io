@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>재무강연 6개월 과정 — 주식 투자자를 위한 회사를 읽는 법</title>
-<meta name="description" content="언제까지 남의 말만 듣고 주식 할 수는 없으니까요. 한 번 익혀 두면 평생 쓰는 회사 읽는 법을 회계 기초부터, 출퇴근길에 듣습니다. 재무강연 6개월 330,000원, 오디오북까지 440,000원. 두 분이 함께.">
+<meta name="description" content="오래 오른 주식의 공통점, 오르다 꺾인 주식의 배경을 실제 회사의 숫자로 함께 찾아보는 재무강연. 회계 기초부터, 출퇴근길에 듣습니다. 6개월 330,000원, 오디오북까지 440,000원. 두 분이 함께.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="재무강연 6개월 과정 — 주식 투자자를 위한 회사를 읽는 법">
-<meta property="og:description" content="언제까지 남의 말만 듣고 주식 할 수는 없으니까요. 한 번 익혀 두면 평생 쓰는 회사 읽는 법. 6개월 330,000원, 오디오북까지 440,000원. 두 분이 함께.">
+<meta property="og:description" content="오래 오른 주식의 공통점, 오르다 꺾인 주식의 배경을 함께 찾아보는 재무강연. 6개월 330,000원, 오디오북까지 440,000원. 두 분이 함께.">
 <meta property="og:image" content="https://jeonjubulldozer.github.io/og.jpg">
 <meta property="og:url" content="https://jeonjubulldozer.github.io/class/">
 <meta name="twitter:card" content="summary_large_image">
@@ -67,7 +67,9 @@
   /* hero */
   .hero { background: var(--deep); color: #fff; padding: 44px 0 150px; }
   .hero .kind { display: inline-block; font-size: 14px; font-weight: 600; color: var(--deep); background: var(--mark); padding: 3px 10px; border-radius: 4px; margin-bottom: 18px; }
-  .hero h1 { font-size: clamp(34px, 9vw, 58px); line-height: 1.2; }
+  .hero .pre { font-size: clamp(17px, 4.9vw, 24px); font-weight: 600; line-height: 1.45; color: #fff; margin: 0 0 12px; }
+  @media (min-width: 640px) { .hero .pre br { display: none; } }
+  .hero h1 { font-size: clamp(22px, 7.2vw, 54px); line-height: 1.3; }
   .hero .sub { font-size: 18px; line-height: 1.65; color: #D5E3DA; margin: 20px 0 0; max-width: 30em; }
   .facts { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(255,255,255,.28); }
   .facts li { padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.28); font-size: 14px; color: #B9CDBF; line-height: 1.4; }
@@ -82,6 +84,11 @@
   .audio { margin-top: 40px; padding-top: 28px; border-top: 2px solid var(--ink); }
   .audio h3 { font-size: 21px; margin-bottom: 10px; }
   .audio p { margin-top: 12px; }
+  .audio h4 { font-size: 17.5px; margin: 26px 0 0; }
+  .audio .books { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .audio .books li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
+  .audio .books b { display: inline-block; min-width: 4.6em; color: var(--ink); }
+  .why { margin-top: 18px; padding-left: 16px; border-left: 3px solid var(--green); }
   .receipt { background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; padding: 24px 22px 22px; box-shadow: 6px 6px 0 var(--ink); }
   .receipt h2 { font-size: 22px; margin-bottom: 14px; }
   .receipt dl { margin: 0; }
@@ -270,8 +277,9 @@
 <header class="hero" id="top">
   <div class="wrap">
     <span class="kind">투자자를 위한 재무강연</span>
-    <h1>언제까지 남의 말만<br>듣고 주식 할 수는<br>없으니까요</h1>
-    <p class="sub">회사를 읽는 법은 한 번 익혀 두면 평생 씁니다. 많이 오른 주식은 무엇을 갖추고 있었는지, 잘 오르다 꺾인 주식은 어디서부터 꺾였는지, 내 돈을 넣기 전에 실제 회사의 숫자로 미리 찾아보는 연습을 합니다.</p>
+    <p class="pre">언제까지 남의 말만 듣고<br>주식 할 수는 없으니까요</p>
+    <h1>오래 오른 주식의 공통점,<br>오르다 꺾인 주식의 배경을<br>함께 찾아봅니다</h1>
+    <p class="sub">내 돈을 넣기 전에, 실제 회사의 숫자로 미리 찾아보는 연습입니다. 회사를 읽는 법은 한 번 익혀 두면 평생 씁니다.</p>
     <ul class="facts">
       <li><b>출퇴근길에</b>이야기 듣듯 들으시면 됩니다</li>
       <li><b>기초부터</b>회계를 처음 접하셔도 됩니다</li>
@@ -304,7 +312,7 @@
         <div class="row"><dt>함께 듣는 분</dt><dd>2명</dd></div>
         <div class="row total"><dt>두 분이 들으시면 한 분당 하루</dt><dd class="num"><mark>1,300원</mark><span class="tail">도 안 됩니다</span></dd></div>
       </dl>
-      <p class="how num">재무강연에 2023년 2월부터의 오디오북 전체를 더한 과정입니다. 두 분이 6개월(181일) 동안 나눠 들으시면 한 분당 하루 약 1,220원, 한 달 약 36,700원입니다. 열람 기간은 같습니다.</p>
+      <p class="how num">재무강연에 2023년 2월부터의 오디오북 전체를 더한 과정입니다. 오디오북에서는 그 산업을 만든 사람들의 책을 함께 읽고, 회사가 놓인 세상을 봅니다. 두 분이 6개월(181일) 동안 나눠 들으시면 한 분당 하루 약 1,220원, 한 달 약 36,700원입니다. 열람 기간은 같습니다.</p>
       <a class="btn" href="#apply">신청 방법 보기</a>
       <a class="also" href="#audiobook">오디오북에는 무엇이 들어 있는지 보기</a>
     </div>
@@ -330,11 +338,12 @@
   <div class="wrap">
     <h2>내 돈을 넣기 전에, 먼저 해 보는 연습입니다</h2>
     <p class="lead">오래 오른 주식이 무엇을 갖추고 있었는지, 많이 오르던 주식이 언제부터 꺾였는지 실제 회사의 숫자로 찾아봅니다. 한 산업이 끝나면 다음 산업에서 다시 합니다. 여러 번 하다 보면 그 공통점과 신호가 눈에 익고, 내 주식을 볼 때도 같은 것을 스스로 살펴보게 됩니다.</p>
-    <div class="ba" role="table" aria-label="듣기 전과 들은 뒤" style="margin-top:26px">
-      <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>좋다는 말에 샀는데, 왜 좋은지는 설명을 못 합니다</div><div role="cell"><em>들은 뒤</em>그 회사가 어떻게 돈을 버는지 내 말로 설명합니다</div></div>
+    <h3 style="margin-top:40px;font-size:22px">듣다 보면 이렇게 달라집니다</h3>
+    <div class="ba" role="table" aria-label="듣기 전과 들은 뒤" style="margin-top:14px">
+      <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>좋다는 말에 샀는데, 왜 좋은지는 설명을 못 합니다</div><div role="cell"><em>들은 뒤</em>그 회사가 어떻게 돈을 버는지 내 말로 설명합니다. 마트나 식당에서 아이에게도 이야기해 줍니다</div></div>
       <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>어떤 주식이 오래 오르는지 남의 말로만 들었습니다</div><div role="cell"><em>들은 뒤</em>오래 오른 주식의 공통점을 여러 산업에서 직접 찾아봤습니다</div></div>
       <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>잘나가던 주식이 왜 꺾였는지 뉴스를 보고 압니다</div><div role="cell"><em>들은 뒤</em>많이 오르던 주식이 꺾일 때 숫자에 나타난 신호를 여러 번 봤습니다</div></div>
-      <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>출퇴근길에 본 시황은 그날 지나면 남지 않습니다</div><div role="cell"><em>들은 뒤</em>출퇴근길에 들은 회사 이야기가 하나씩 쌓입니다</div></div>
+      <div class="ba-row" role="row"><div role="cell"><em>듣기 전</em>주가가 흔들리는 날이면 내 생각이 없어 불안합니다</div><div role="cell"><em>들은 뒤</em>흔들리는 날에도 그 회사를 다시 따져 볼 내 기준이 있습니다</div></div>
     </div>
     <h3 style="margin-top:44px;font-size:22px">따로 시간을 내지 않으셔도 됩니다</h3>
     <p style="margin-top:12px">회사 다니면서 이걸 언제 다 해 보나 싶으실 겁니다. 출퇴근길에 이야기 듣듯 들으시면 됩니다. 출퇴근길에 챙겨 본 시황 뉴스는 그날이 지나면 남지 않습니다. 같은 시간에 강연을 틀어 두시면 명품, 외식, 반도체, 보험, 산업가스까지 회사 이야기가 하나씩 쌓입니다. 예전에 들은 회사도 시간이 지나 다시 들으면 새로 보이는 것이 있습니다.</p>
@@ -343,7 +352,7 @@
 
 <section id="questions">
   <div class="wrap">
-    <h2>오래 오른 주식의 공통점,<br>오르다 꺾인 주식의 배경을<br>함께 찾아봅니다</h2>
+    <h2>오래 오른 주식과<br>오르다 꺾인 주식,<br>이런 것을 찾아봅니다</h2>
     <ul class="qs">
       <li><span>오래 오른 주식</span>10년 넘게 오른 주식은 무엇을 갖추고 있었는지</li>
       <li><span>오르다 꺾인 주식</span>잘 오르던 주식이 언제부터, 어떤 배경에서 꺾였는지</li>
@@ -440,7 +449,7 @@
     <ul class="fit">
       <li><b>뭐부터 공부해야 할지 막막한 분</b><span>2023년 1월 첫 강연부터 순서가 있습니다. 재무제표 세 가지 표를 읽는 완전 기초에서 시작합니다.</span></li>
       <li><b>숫자와 회계 용어가 낯선 분</b><span>지금도 회계를 처음 접하는 분이 가장 많습니다. 사례 하나하나로 개념을 다시 짚습니다.</span></li>
-      <li><b>남이 좋다는 주식만 따라 사 온 분</b><span>오래 오른 주식의 공통점과 꺾인 때를 여러 번 찾아보고 나면, 내 주식을 볼 때도 어디를 봐야 할지 압니다.</span></li>
+      <li><b>남이 좋다는 주식만 따라 사 온 분</b><span>오래 오른 주식의 공통점과 오르다 꺾인 주식의 배경을 여러 번 찾아보고 나면, 내 주식을 볼 때도 어디를 봐야 할지 압니다.</span></li>
       <li><b>출퇴근 시간이 아까운 직장인</b><span>모두 녹화 영상입니다. 차나 지하철에서 이야기 듣듯 소리로만 들으셔도 됩니다.</span></li>
     </ul>
   </div>
@@ -463,18 +472,9 @@
 <section class="wash">
   <div class="wrap">
     <h2>시험이 아니라 투자를 위한 회계입니다</h2>
-    <p class="lead">오래 오른 주식의 공통점과 꺾인 때를 숫자로 직접 확인하려고 배우는 회계입니다. 기초부터 순서대로 다룹니다.</p>
-    <div class="twocol">
-      <div class="no">
-        <h3>이 강연에 없는 것</h3>
-        <ul><li>시험용 회계 암기</li><li>정해진 진도</li></ul>
-      </div>
-      <div>
-        <h3>이 강연에 있는 것</h3>
-        <ul><li>실제 사업보고서</li><li>실제 재무제표</li><li>회계 기초부터 이어지는 순서</li></ul>
-      </div>
-    </div>
-    <div class="profile" style="margin-top:44px">
+    <p class="lead">오래 오른 주식의 공통점과 오르다 꺾인 주식의 배경을 숫자로 직접 확인하려고 배우는 회계입니다. 기초부터 순서대로 다룹니다.</p>
+    <p class="why">제가 공부를 시작했을 때는 시험용 회계 책뿐이었습니다. 회계를 모른 채 가자니 수혜주는 쏟아지는데 스스로 분석할 방법이 없어, 매일 숙제가 쏟아지는 기분이었습니다. 그래서 산업별로 재무를 읽는 격자를 각자 갖추시도록 돕고 있습니다.</p>
+    <div class="profile" style="margin-top:36px">
       <img src="photo.webp" alt="전민기" width="84" height="84">
       <div>
         <div class="name">전민기 <span class="muted" style="font-weight:400;font-size:15px">(전주불도저)</span></div>
@@ -519,8 +519,16 @@
     <div class="audio" id="audiobook">
       <h3>오디오북에는 무엇이 들어 있나</h3>
       <p>강연이 한 회사의 숫자를 깊게 본다면, 오디오북은 그 회사가 놓인 세상을 봅니다. 시대와 정책, 산업과 실물경제를 책과 일상의 사례에 연결하고, 강연에서 본 회계 개념을 그 주의 뉴스에 다시 대 봅니다. 부동산도 금리·누적 입주물량·일자리 입지로 읽어 왔습니다.</p>
-      <p>산업을 다룰 때마다 그 산업을 만든 사람의 책도 함께 소개합니다. 외식을 다룰 때는 텍사스 로드하우스 창업자 켄트 테일러의 『Made from Scratch』, 유통을 다룰 때는 월마트 창업자 샘 월튼의 자서전을 읽었습니다.</p>
       <p>잘나가던 회사가 꺾인 배경을 다룬 회차도 오디오북에 있습니다.</p>
+      <h4>책도 같이 읽습니다</h4>
+      <p>산업을 다룰 때마다 그 산업을 만든 사람의 책을 함께 소개하고 리뷰합니다. 2023년부터 소개한 책만 모아도 꽤 긴 목록이 됩니다.</p>
+      <ul class="books">
+        <li><b>외식</b>텍사스 로드하우스 창업자 켄트 테일러의 『Made from Scratch』, 맥도날드를 키운 레이 크록의 『사업을 한다는 것』</li>
+        <li><b>유통</b>월마트 창업자 샘 월튼의 자서전, 다이소 창업자의 『천 원을 경영하라』</li>
+        <li><b>시장경제</b>앨런 그린스펀의 『미국 자본주의의 역사』, 『아메리칸 비즈니스』</li>
+        <li><b>기업가</b>다이슨 창업자의 자서전</li>
+        <li><b>부동산</b>『직업의 지리학』, 『도시의 승리』</li>
+      </ul>
       <p>2023년 2월부터 이어 온 오디오북이 모두 들어 있습니다. 2026년 9월부터는 오디오북도 장표를 만들어 강연처럼 진행합니다. 출퇴근길에는 듣기만 하셔도 됩니다.</p>
     </div>
 
