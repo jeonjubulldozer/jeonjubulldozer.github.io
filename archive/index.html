@@ -37,7 +37,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .grp a,.grp button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 .grp button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .row{display:flex;gap:10px 16px;flex-wrap:wrap}
-@media(max-width:600px){.bar .w{gap:8px;padding-block:10px}.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.row::-webkit-scrollbar{display:none}.grp{flex-wrap:nowrap}.grp a,.grp button{flex:none;padding:6px 12px;min-height:38px}}
+@media(max-width:600px){.bar .w{gap:8px;padding-block:10px}.row{display:grid;gap:6px;width:100%}.grp{display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}.grp[role=group]{grid-template-columns:repeat(3,minmax(0,1fr))}.grp a,.grp button{justify-content:center;padding:6px 4px;min-height:38px;font-size:14px;white-space:nowrap}}
 #cnt{flex-basis:100%;margin:0;font-size:14px;color:var(--ink2)}
 #cnt:empty{display:none}
 </style>
@@ -99,6 +99,7 @@ a.ref{color:var(--ink);font-weight:600;background:linear-gradient(transparent 60
 .guide li+li{margin-top:6px}
 .mc:target{outline:3px solid var(--mark);outline-offset:3px}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--ink2);font-size:14px}
+@media(max-width:600px){.mc{padding:14px 14px 12px}.sl,.sd{min-width:0;white-space:nowrap}.v,.a{padding:6px 10px;white-space:nowrap}.col li{gap:4px 8px}.bt{gap:5px}}
 </style>
 <main><div class="w">
 <section id="find" class="find"><h2>산업·주제로 찾기</h2><p class="fi">달별 목차와 같은 내용을 산업·주제로 다시 묶었습니다. 누르면 그 주제를 다룬 달이 나오고, 달을 누르면 그 카드로 갑니다.</p>
