@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="c.css">
+<link rel="stylesheet" href="c.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -24,7 +24,7 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import{$,h,say,call,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js';
+import{$,h,say,call,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js?v=2';
 /* 내 질문표: 이 브라우저에만 있고, 주소 뒤에 붙여 저장해 둘 수도 있음 */
 let tickets=[];try{tickets=JSON.parse(localStorage.getItem('ask-tickets')||'[]')}catch{}
 const good=t=>/^[0-9a-f]{48}$/.test(t);tickets=tickets.filter(good);
@@ -33,7 +33,7 @@ const keep=()=>{try{localStorage.setItem('ask-tickets',JSON.stringify(tickets.sl
 const fresh=()=>({step:'media',text:'',cat:'',hint:''});
 let draft=fresh(),my=[],info=null,offline='',stick=false,last='';
 
-const menu=()=>h('div',{class:'menu'},Object.keys(CAT).map(k=>h('button',{onclick:()=>k==='etc'?ask(k):go({step:'opt',cat:k,text:'',hint:''})},icon(k),CAT[k].n)));
+const menu=()=>h('div',{class:'menu'},Object.keys(CAT).map(k=>h('button',{onclick:()=>k==='etc'?ask(k):go({step:'opt',cat:k,text:'',hint:''})},icon(k),h('span',{},CAT[k].n,CAT[k].s&&h('small',{},CAT[k].s)))));
 const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},'답을 드리지 못할 수도 있어요.')))};
 const GIFT=[['고마워요','100원'],['힘내세요','1,000원'],['응원해요','5,000원']];
 const thanks=(t='고마우면 후원하기')=>info.gifts.every(Boolean)?[by(t),h('div',{class:'gift'},GIFT.map(([t,w],i)=>h('a',{href:info.gifts[i],target:'_blank',rel:'noopener'},h('b',{},t),w))),info.gifts.some(g=>/kakaopay/.test(g))&&h('p',{class:'note give'},'후원하면 원장님께만 이름 일부가 보여요.')]:[];
@@ -55,7 +55,7 @@ function paint(){
       if(my.some(o=>o.st==='mona'))L.push(chips(['답 볼 주소 저장하기',saveLink]));
       L.push(d.err&&guide(d.err),info.full?guide('오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.'):[my.length?by('또 물어보기'):null,menu()],...(paid?[]:thanks('모나 원장 후원하기')),privacy());
     }else if(d.step==='opt'){const c=CAT[d.cat];
-      L.push(me(c.n),by('안내'),c.who&&guide(c.who),guide(c.q),chips(...c.o.map(([t,x])=>[t,()=>ask(d.cat,t,x)]),['직접 적을래요',()=>ask(d.cat)]),chips(['처음으로',reset,'bare']));
+      L.push(me(c.n),by('안내'),c.who&&h('div',{class:'m who'},h('b',{},'모나 원장'),h('p',{},c.who)),guide(c.q),chips(...c.o.map(([t,x])=>[t,()=>ask(d.cat,t,x)]),['직접 적을래요',()=>ask(d.cat)]),chips(['처음으로',reset,'bare']));
     }else{const c=CAT[d.cat],busy=d.step==='sending';
       L.push(me(busy?d.text:d.text||c.n),d.urls&&pics(d.urls,d.kind,d.dur),by('안내'),d.err&&guide(d.err),d.urls&&!busy&&guide('만 14세가 안 됐다면 보호자가 보내 주세요.'),guide(busy?'보내고 있어요.':d.busy||d.hint||'아래에 편하게 적어 주세요.'));
       if(!busy&&!d.busy)L.push(chips([c.o.length?'다시 고르기':'처음으로',()=>{$('txt').value='';if(c.o.length){d.urls=d.blobs=null;go({step:'opt',text:'',hint:''})}else reset()},'bare']));
