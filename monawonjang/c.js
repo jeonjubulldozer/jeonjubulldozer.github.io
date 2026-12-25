@@ -1,5 +1,7 @@
 /* 손님 화면과 원장 화면이 같이 쓰는 조각 */
 export const API='https://ucrsvvoxnohyuapvffjo.supabase.co/functions/v1/ask';
+/* 카톡 1:1 오픈채팅 주소. 비우면 이 페이지 안에서 질문을 받음 */
+export const KAKAO='https://open.kakao.com/o/syaac02i';
 export const $=i=>document.getElementById(i);
 export const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(v==null||v===false)continue;if(a.startsWith('on'))e.addEventListener(a.slice(2),v);else if(a==='class')e.className=v;else if(a in e&&a!=='list')e[a]=v;else e.setAttribute(a,v)}e.append(...k.flat(9).filter(x=>x!=null&&x!==false&&x!==''));return e};
 export const S=(t,p={},...k)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const a in p)e.setAttribute(a,p[a]);e.append(...k);return e};
