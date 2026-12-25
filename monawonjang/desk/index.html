@@ -45,6 +45,7 @@ function door(D){if($('pw'))return;const err=h('p',{class:'bad',role:'alert'});
     catch(x){err.textContent=BAD[x.code]||'들어가지 못했어요. 다시 눌러 주세요.';if(x.code==='bad_code'){first=false;D.replaceChildren();door(D);$('log').querySelector('.bad').textContent=BAD.bad_code}}finally{b.disabled=false}}},
     h('h2',{},first?'원장님 비밀번호를 만들어 주세요':'비밀번호를 적어 주세요'),
     first&&h('p',{},'8자 이상. 원장님만 아는 걸로 적어 주세요. 다음부터 이걸로 들어와요.'),
+    !first&&app&&h('p',{},'사파리에서 만든 비밀번호를 그대로 적어 주세요.'),
     h('input',{type:'text',autocomplete:'username',value:'모나 원장',hidden:true}),
     h('input',{id:'pw',type:'password',autocomplete:first?'new-password':'current-password','aria-label':'비밀번호',required:true}),
     first&&h('input',{id:'pw2',type:'password',autocomplete:'new-password','aria-label':'비밀번호 한 번 더',placeholder:'한 번 더',required:true}),
@@ -58,7 +59,7 @@ async function pushOn(e){const b=e.currentTarget;b.disabled=true;try{if(await No
     const r=await navigator.serviceWorker.ready,{key:k}=await api('pushkey');const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k)});
     const{sent:n}=await api('pushon',{sub:s.toJSON()});push='on';say(n?'알림을 켰어요. 시험 알림을 하나 보냈어요.':'알림을 켰지만 시험 알림을 보내지 못했어요.');paint()
   }catch(x){say('알림을 켜지 못했어요. 다시 눌러 주세요.');b.disabled=false}}
-const tip=()=>push==='home'?h('div',{class:'tip'},h('b',{},'질문이 오면 알림을 받으려면'),h('p',{},'아래 가운데 공유 버튼을 누르고 "홈 화면에 추가"를 눌러 주세요. 홈 화면에 생긴 아이콘으로 들어오면 알림을 켤 수 있어요.')):
+const tip=()=>push==='home'?h('div',{class:'tip'},h('b',{},'질문이 오면 알림을 받으려면'),h('p',{},'사파리 아래쪽 공유 버튼을 누르고 "홈 화면에 추가"를 골라 주세요. 공유 버튼이 안 보이면 점 세 개(⋯) 안에 있어요. 홈 화면에 생긴 아이콘으로 들어오면 알림을 켤 수 있어요.')):
   push==='off'?h('div',{class:'tip'},h('b',{},'질문이 오면 폰으로 알려 드릴까요?'),h('p',{},'누르고 "허용"을 골라 주세요.'),h('button',{class:'go',onclick:pushOn},'알림 켜기')):
   push==='denied'?h('div',{class:'tip'},h('b',{},'알림이 꺼져 있어요'),h('p',{},'폰 설정의 알림에서 이 화면을 찾아 켜 주세요.')):null;
 

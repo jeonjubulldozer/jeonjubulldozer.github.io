@@ -34,7 +34,9 @@ const fresh=()=>({step:'media',text:'',cat:'',hint:''});
 let draft=fresh(),my=[],info=null,offline='',stick=false,last='';
 
 const menu=()=>h('div',{class:'menu'},Object.keys(CAT).map(k=>h('button',{onclick:()=>k==='etc'?ask(k):go({step:'opt',cat:k,text:'',hint:''})},icon(k),h('span',{},CAT[k].n,CAT[k].s&&h('small',{},CAT[k].s)))));
-const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},'답이 오면 여기에 나와요. 다시 들어와서 봐 주세요. 답을 못 드릴 수도 있어요.')))};
+/* 질문표는 이 브라우저에만 있어서, 물어본 곳으로 다시 들어와야 답이 보임 */
+const back=/Instagram/.test(navigator.userAgent)?'인스타에서 이 링크를 다시 누르면 답이 여기에 나와요.':'지금 쓰는 이 인터넷 앱으로 다시 들어오면 답이 여기에 나와요.';
+const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},back+' 따로 알림은 가지 않아요. 답을 못 드릴 수도 있어요.')))};
 const GIFT=[['고마워요','100원'],['힘내세요','1,000원'],['응원해요','5,000원']];
 const thanks=(t='고마우면 후원하기')=>info.gifts.every(Boolean)?[by(t),h('div',{class:'gift'},GIFT.map(([t,w],i)=>h('a',{href:info.gifts[i],target:'_blank',rel:'noopener'},h('b',{},t),w))),info.gifts.some(g=>/kakaopay/.test(g))&&h('p',{class:'note give'},'이름을 숨기고 싶으면 보내는 사람 이름을 바꿔서 보내 주세요. 어떤 질문을 했는지는 저도 알 수 없어요.')]:[];
 const privacy=()=>h('details',{class:'pv'},h('summary',{},'개인정보 안내'),h('p',{},'받는 것: 적어 주신 글과 올려 주신 사진이나 동영상 장면. 이름과 연락처는 받지 않아요.'),h('p',{},'같은 곳에서 너무 많이 보내는 걸 막으려고, 접속 주소를 알아볼 수 없게 바꿔서 이틀쯤 보관해요. 원장님 화면에는 안 보여요.'),h('p',{},'쓰는 곳: 질문에 답을 드리는 데만 쓰고, 다른 사람에게 보여 주지 않아요.'),h('p',{},'보관: 6개월이 지나면 자동으로 지워요. 그 전에 지우고 싶으면 아래로 알려 주세요.'),h('p',{},'보관하는 곳: Supabase(서울).'),h('p',{},'만 14세가 안 됐다면 보호자가 보내 주세요.'),h('p',{},'문의: ',h('a',{class:'link',href:'https://www.instagram.com/biumcheum.art.official',target:'_blank',rel:'noopener'},'인스타그램 @biumcheum.art.official')));
