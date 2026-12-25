@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>원장 화면</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-title" content="원장 화면">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="../c.css">
+</head>
+<body>
+<div id="app">
+<header><div><h1>뭐든 물어보세요</h1><p>원장 화면</p></div></header>
+<main id="view"><div id="log" class="log"></div></main>
+<footer id="bar" class="note1" hidden>
+  <label id="lab" for="txt">모나원장 코멘트</label>
+  <textarea id="txt" rows="1"></textarea>
+  <div id="tray" hidden></div>
+  <button id="add" aria-label="사진이나 영상 붙이기">사진 붙이기</button>
+  <button id="mic" aria-label="말로 쓰기" hidden></button>
+  <button id="send" class="go">보내기</button>
+  <input id="file" type="file" accept="image/*,video/mp4,video/webm" hidden>
+</footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<script type="module">
+import{$,h,say,call,CAT,icon,fromPhoto,mmss,when,pin,by,pics,sent}from'../c.js';
+let token='';try{token=localStorage.getItem('ask-desk')||''}catch{}
+const setToken=t=>{token=t;try{t?localStorage.setItem('ask-desk',t):localStorage.removeItem('ask-desk')}catch{}};
+const code=new URLSearchParams(location.hash.slice(1)).get('c')||'';
+let list=null,cfg=null,tab='wait',cur=null,offline='',tray=[],busy=false,push='';const notes=new Map();
+const api=async(op,b)=>{try{return await call(op,b,token)}catch(e){if(e.code==='login'){setToken('');list=null;cur=null;paint()}throw e}};
+const isDone=o=>o.st!=='mona'&&!o.unread;
+
+/* 들어가기: 처음이면 비밀번호 만들기, 다음부터는 비밀번호만 */
+const BAD={bad_code:'이 주소는 이미 썼거나 기한이 지났어요. 비밀번호를 만들었다면 아래에 적고 들어가세요.',short_pass:'8자 이상으로 적어 주세요.',bad_pass:'비밀번호가 맞지 않아요.',too_many:'여러 번 틀려서 잠깐 막혔어요. 한 시간 뒤에 다시 해 주세요.',net:'인터넷이 끊겼어요. 확인하고 다시 눌러 주세요.'};
+let first=!!code;
+function door(D){if($('pw'))return;const err=h('p',{class:'bad',role:'alert'});
+  D.replaceChildren(h('form',{class:'in',onsubmit:async e=>{e.preventDefault();const p=$('pw').value,b=e.target.querySelector('button.go');err.textContent='';
+    if(first&&p.length<8)return err.textContent=BAD.short_pass;if(first&&p!==$('pw2').value)return err.textContent='두 칸에 적은 비밀번호가 달라요.';b.disabled=true;
+    try{const r=await call(first?'setup':'login',first?{code,pass:p}:{pass:p});setToken(r.token);history.replaceState(null,'',location.pathname);first=false;D.replaceChildren();paint();load()}
+    catch(x){err.textContent=BAD[x.code]||'들어가지 못했어요. 다시 눌러 주세요.';if(x.code==='bad_code'){first=false;D.replaceChildren();door(D);$('log').querySelector('.bad').textContent=BAD.bad_code}}finally{b.disabled=false}}},
+    h('h2',{},first?'원장님 비밀번호를 만들어 주세요':'비밀번호를 적어 주세요'),
+    first&&h('p',{},'8자 이상. 원장님만 아는 걸로 적어 주세요. 다음부터 이걸로 들어와요.'),
+    h('input',{type:'text',autocomplete:'username',value:'모나 원장',hidden:true}),
+    h('input',{id:'pw',type:'password',autocomplete:first?'new-password':'current-password','aria-label':'비밀번호',required:true}),
+    first&&h('input',{id:'pw2',type:'password',autocomplete:'new-password','aria-label':'비밀번호 한 번 더',placeholder:'한 번 더',required:true}),
+    err,h('button',{class:'go'},first?'만들고 들어가기':'들어가기')))}
+
+/* 알림: 아이폰은 홈 화면에 추가한 뒤에만 켤 수 있음 */
+const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const key=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushState(){if(!can){push=ios&&!app?'home':'none';return}const r=await navigator.serviceWorker.register('sw.js');const s=await r.pushManager.getSubscription();push=Notification.permission==='denied'?'denied':s&&Notification.permission==='granted'?'on':'off'}
+async function pushOn(e){const b=e.currentTarget;b.disabled=true;try{if(await Notification.requestPermission()!=='granted'){push='denied';return paint()}
+    const r=await navigator.serviceWorker.ready,{key:k}=await api('pushkey');const s=await r.pushManager.getSubscription()||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(k)});
+    const{sent:n}=await api('pushon',{sub:s.toJSON()});push='on';say(n?'알림을 켰어요. 시험 알림을 하나 보냈어요.':'알림을 켰지만 시험 알림을 보내지 못했어요.');paint()
+  }catch(x){say('알림을 켜지 못했어요. 다시 눌러 주세요.');b.disabled=false}}
+const tip=()=>push==='home'?h('div',{class:'tip'},h('b',{},'질문이 오면 알림을 받으려면'),h('p',{},'아래 가운데 공유 버튼을 누르고 "홈 화면에 추가"를 눌러 주세요. 홈 화면에 생긴 아이콘으로 들어오면 알림을 켤 수 있어요.')):
+  push==='off'?h('div',{class:'tip'},h('b',{},'질문이 오면 폰으로 알려 드릴까요?'),h('p',{},'누르고 "허용"을 골라 주세요.'),h('button',{class:'go',onclick:pushOn},'알림 켜기')):
+  push==='denied'?h('div',{class:'tip'},h('b',{},'알림이 꺼져 있어요'),h('p',{},'폰 설정의 알림에서 이 화면을 찾아 켜 주세요.')):null;
+
+/* 목록 */
+const T=(k,t)=>h('button',{'aria-pressed':String(tab===k),onclick:()=>{tab=k;$('log').replaceChildren();paint()}},t);
+const tabs=()=>{const n=f=>list.filter(f).length;return h('div',{class:'tabs'},T('wait',`기다리는 것 ${n(o=>!isDone(o))}`),T('done',`보낸 것 ${n(isDone)}`),T('set','설정'))};
+function paint(){const D=$('log'),o=cur&&list?.find(x=>x.id===cur);if(cur&&!o)cur=null;$('bar').hidden=!o;
+  if(!token)return door(D);
+  if(!list)return D.replaceChildren(h('p',{class:'empty'},offline||'여는 중이에요.'),offline?h('button',{class:'go',onclick:load},'다시 열기'):'');
+  navigator.setAppBadge?.(list.filter(x=>!isDone(x)).length).catch(()=>{});
+  if(o)return thread(D,o);
+  if(tab==='set')return settings(D);
+  const L=list.filter(x=>isDone(x)===(tab==='done')).sort((a,b)=>tab==='done'?b.at-a.at:a.at-b.at);
+  const row=x=>h('button',{class:'row',onclick:()=>open(x.id)},x.imgs.length?h('img',{src:pin(x.imgs[x.imgs.length-1]),alt:''}):icon(x.cat),h('div',{},h('p',{},x.ask),h('span',{class:x.unread?'hot':''},x.unread?'새 메시지가 왔어요':(x.st==='skip'?'넘김, ':'')+(x.kind==='video'?'동영상 '+mmss(x.dur)+', ':'')+when(x.at))));
+  D.replaceChildren(...[tip(),tabs(),...Object.keys(CAT).flatMap(k=>{const a=L.filter(x=>x.cat===k);return a.length?[by(`${CAT[k].n} ${a.length}`),...a.map(row)]:[]}),L.length?null:h('p',{class:'empty'},tab==='wait'?'기다리는 것이 없어요.':'아직 보낸 것이 없어요.')].filter(Boolean))}
+const stash=()=>{if(cur)notes.set(cur,{t:$('txt').value,tray})};
+function open(id){cur=id;const n=notes.get(id);$('txt').value=n?.t||'';tray=n?.tray||[];const o=list.find(x=>x.id===id);if(o.unread){o.unread=false;api('read',{id}).catch(()=>{})}paint();drawTray();$('view').scrollTop=0}
+function close(){stash();cur=null;$('txt').value='';tray=[];if(mic)rec.stop();paint();$('view').scrollTop=0}
+function thread(D,o){
+  D.replaceChildren(h('div',{class:'top'},h('button',{class:'bare',onclick:close},'목록으로'),o.st==='mona'&&h('button',{class:'bare',onclick:async()=>{try{await api('skip',{id:o.id});o.st='skip';close();say('답하지 않고 넘겼어요.')}catch{say('넘기지 못했어요. 다시 눌러 주세요.')}}},'답하지 않고 넘기기'),
+      h('button',{class:'bare',onclick:async e=>{const b=e.currentTarget;if(!b.sure){b.sure=1;b.textContent='정말 지우기';setTimeout(()=>{b.sure=0;b.textContent='지우기'},4000);return}try{await api('remove',{id:o.id});notes.delete(o.id);list=list.filter(x=>x!==o);cur=null;$('txt').value='';tray=[];paint();say('지웠어요.')}catch{say('지우지 못했어요.')}}},'지우기')),
+    by([CAT[o.cat].n,when(o.at)].join(', ')),...(o.imgs.length?[pics(o.imgs.map(pin),o.kind,o.dur,'big')]:[]),h('div',{class:'m'},o.ask),
+    ...o.msgs.map(m=>m.w==='c'?h('div',{class:'m'},m.text):sent(m,'me')))}
+
+/* 코멘트 보내기 */
+function drawTray(){$('tray').hidden=!tray.length&&!busy;$('tray').replaceChildren(...tray.map((m,i)=>h('div',{},m.t==='video'?h('video',{src:m.url,muted:true,playsInline:true}):h('img',{src:m.url,alt:'붙인 사진'}),h('button',{'aria-label':'빼기',onclick:()=>{tray.splice(i,1);drawTray()}},'×'))),busy?'올리는 중이에요.':'');$('send').disabled=busy}
+async function attach(f){const vid=f.type.startsWith('video')||/\.(mov|mp4|webm)$/i.test(f.name||'');
+  if(vid&&!/mp4|webm/.test(f.type))return say('이 동영상 형식은 안 돼요. MP4로 저장한 영상을 붙여 주세요.');if(vid&&f.size>32*1048576)return say('동영상이 너무 커요. 32MB보다 작게 줄여 주세요.');
+  const box=tray;busy=true;drawTray();
+  try{const b=vid?f:(await fromPhoto(f)).blobs[0],type=vid?f.type.split(';')[0]:'image/jpeg',s=await api('sign',{type});const r=await fetch(s.url,{method:'PUT',headers:{'content-type':type},body:b});if(!r.ok)throw 0;box.push({id:s.path,t:vid?'video':'photo',url:URL.createObjectURL(b)})}
+  catch{say('붙이지 못했어요. 다시 해 주세요.')}finally{busy=false;drawTray()}}
+$('add').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)attach(f)};
+$('send').onclick=async()=>{const id=cur,t=$('txt').value.trim();if(!t&&!tray.length)return say('코멘트를 적거나 사진을 붙여 주세요.');$('send').disabled=true;if(mic)rec.stop();
+  try{await api('reply',{id,text:t,media:tray.map(m=>m.id)});notes.delete(id);$('txt').value='';tray=[];drawTray();cur=null;const o=list.find(x=>x.id===id);if(o)o.st='done';paint();$('view').scrollTop=0;say('보냈어요.');load()}catch(e){if(e.code!=='login')say('보내지 못했어요. 다시 눌러 주세요.')}finally{$('send').disabled=false}};
+
+/* 말로 쓰기: 되는 브라우저에서만 단추가 보임 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,mic=false;
+$('mic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+if(SR&&!(ios&&app)){$('mic').hidden=false;rec=new SR();rec.lang='ko-KR';rec.continuous=true;rec.interimResults=false;
+  const show=on=>{mic=on;$('mic').className=on?'on':'';$('mic').ariaLabel=on?'말하기 멈추기':'말로 쓰기';$('txt').placeholder=on?'말하는 중이에요':''};
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=$('txt');t.value=(t.value.trim()+' '+e.results[i][0].transcript.trim()).trim()}};rec.onend=()=>show(false);rec.onerror=e=>{show(false);if(!/no-speech|aborted/.test(e.error))say('여기서는 녹음이 안 돼요. 자판의 마이크로 말해 주세요.')};
+  $('mic').onclick=()=>{if(mic)return rec.stop();try{rec.start();show(true)}catch{}}}
+
+/* 설정 */
+function settings(D){if($('s-cap'))return;const W=['100원','1,000원','5,000원'],f=(id,v)=>h('input',{id,type:'url',inputMode:'url',value:v,placeholder:'https://'});
+  D.replaceChildren(tabs(),h('div',{},h('label',{htmlFor:'s-cap'},'하루에 받을 개수',h('small',{},'그림과 질문을 합친 수예요.')),h('input',{id:'s-cap',type:'number',inputMode:'numeric',min:1,max:500,value:cfg.cap}),
+    h('label',{},'후원 링크',h('small',{},'세 칸을 다 채워야 손님에게 후원 버튼이 보여요.')),...W.map((w,i)=>h('div',{class:'g'},h('label',{htmlFor:'s-g'+i},w),f('s-g'+i,cfg.gifts[i]))),
+    h('label',{htmlFor:'s-book'},'책 링크',h('small',{},'넣으면 미술 진학 고민에 답을 보낼 때 책 버튼이 같이 떠요.')),f('s-book',cfg.book),
+    h('div',{class:'bot'},h('button',{class:'go',onclick:async()=>{try{const r=await api('settings',{cap:+$('s-cap').value,gifts:W.map((_,i)=>$('s-g'+i).value.trim()),book:$('s-book').value.trim()});cfg=r.settings;say('저장했어요.')}catch(e){say(e.code==='bad_link'?'https:// 로 시작하는 링크를 넣어 주세요.':'저장하지 못했어요.')}}},'저장')),
+    h('button',{class:'bare',onclick:async()=>{await api('logout').catch(()=>{});setToken('');list=null;tab='wait';D.replaceChildren();paint()}},'이 폰에서 나가기')))}
+
+async function load(){if(!token)return;offline='';try{const r=await api('list');const old=list;list=r.list.map(o=>({...o,at:+new Date(o.at)}));cfg=r.settings;
+    if(old&&list.some(o=>!isDone(o)&&!old.some(x=>x.id===o.id)))say('새 질문이 왔어요.');
+    const o=cur&&list.find(x=>x.id===cur),p=cur&&old?.find(x=>x.id===cur);if(!cur||!o||o.msgs.length!==p?.msgs.length||o.st!==p?.st)paint()
+  }catch(e){if(e.code!=='login'&&!list){offline='열지 못했어요. 인터넷을 확인해 주세요.';paint()}}}
+const tick=()=>{if(!document.hidden&&token&&!busy)load()};setInterval(tick,20000);document.addEventListener('visibilitychange',tick);
+paint();load();pushState().then(()=>{if(token&&!cur)paint()}).catch(()=>{});
+</script>
+</body>
+</html>

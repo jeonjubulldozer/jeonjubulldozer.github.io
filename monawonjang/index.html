@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>뭐든 물어보세요 | 모나 원장</title>
+<meta name="description" content="제 그림 어때요? 우리 아이 그림 어때요? 학원 운영과 미술 진학 고민까지, 모나 원장이 보고 코멘트를 보내 드려요.">
+<meta property="og:title" content="뭐든 물어보세요"><meta property="og:description" content="모나 원장이 보고 코멘트를 보내 드려요.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="c.css">
+</head>
+<body>
+<div id="app">
+<header><div><h1>뭐든 물어보세요</h1><p>모나 원장</p></div></header>
+<main id="view"><div id="log" class="log" aria-live="polite"></div></main>
+<footer id="bar" hidden>
+  <button id="add" aria-label="사진이나 동영상 올리기">+</button>
+  <textarea id="txt" rows="1" aria-label="메시지"></textarea>
+  <button id="send" class="go">보내기</button>
+  <input id="file" type="file" accept="image/*,video/*" hidden>
+</footer>
+</div>
+<div id="toast" role="status" hidden></div>
+<script type="module">
+import{$,h,say,call,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js';
+/* 내 질문표: 이 브라우저에만 있고, 주소 뒤에 붙여 저장해 둘 수도 있음 */
+let tickets=[];try{tickets=JSON.parse(localStorage.getItem('ask-tickets')||'[]')}catch{}
+const good=t=>/^[0-9a-f]{48}$/.test(t);tickets=tickets.filter(good);
+const keep=()=>{try{localStorage.setItem('ask-tickets',JSON.stringify(tickets.slice(-20)))}catch{}};
+{const t=location.hash.slice(1);if(good(t)){if(!tickets.includes(t))tickets.push(t);keep()}}
+const fresh=()=>({step:'media',text:'',cat:'',hint:''});
+let draft=fresh(),my=[],info=null,offline='',stick=false,last='';
+
+const menu=()=>h('div',{class:'menu'},Object.keys(CAT).map(k=>h('button',{onclick:()=>k==='etc'?ask(k):go({step:'opt',cat:k,text:'',hint:''})},icon(k),CAT[k].n)));
+const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},'답을 드리지 못할 수도 있어요.')))};
+const GIFT=[['고마워요','100원'],['힘내세요','1,000원'],['응원해요','5,000원']];
+const thanks=()=>info.gifts.every(Boolean)?[by('고마우면 후원하기'),h('div',{class:'gift'},GIFT.map(([t,w],i)=>h('a',{href:info.gifts[i],target:'_blank',rel:'noopener'},h('b',{},t),w))),h('p',{class:'note give'},'후원하면 원장님께만 이름 일부가 보여요.')]:[];
+const privacy=()=>h('details',{class:'pv'},h('summary',{},'개인정보 안내'),h('p',{},'받는 것: 적어 주신 글과 올려 주신 사진이나 동영상 장면. 이름과 연락처는 받지 않아요.'),h('p',{},'쓰는 곳: 질문에 답을 드리는 데만 쓰고, 다른 사람에게 보여 주지 않아요.'),h('p',{},'보관: 6개월이 지나면 자동으로 지워요. 그 전에 지우고 싶으면 아래로 알려 주세요.'),h('p',{},'보관하는 곳: Supabase(서울).'),h('p',{},'만 14세가 안 됐다면 보호자가 보내 주세요.'),h('p',{},'문의: ',h('a',{class:'link',href:'https://www.instagram.com/biumcheum.art.official',target:'_blank',rel:'noopener'},'인스타그램 @biumcheum.art.official')));
+async function saveLink(){const u=location.origin+location.pathname+'#'+tickets[tickets.length-1];
+  try{if(navigator.share)await navigator.share({title:'내 질문과 답',url:u});else{await navigator.clipboard.writeText(u);say('주소를 복사했어요. 이 주소로 다시 들어오면 답을 볼 수 있어요.')}}catch(e){if(e?.name!=='AbortError'){history.replaceState(null,'','#'+tickets[tickets.length-1]);say('지금 화면 주소를 저장해 두면 돼요.')}}}
+
+function paint(){
+  const L=[by('안내'),h('div',{class:'m'},h('p',{},'모나 원장님이 보고 코멘트를 보내 드려요.'),h('p',{},h('small',{},'무료예요. 모든 질문에 답을 드리지는 못해요.')))],d=draft;
+  if(!info)L.push(guide(offline||'여는 중이에요.'),offline&&chips(['다시 열기',load,'go']));
+  else{
+    for(const o of my){
+      L.push(o.imgs.length&&pics(o.imgs.map(pin),o.kind,o.dur),o.ask&&me(o.ask),by('안내'),status(o));
+      let w='';for(const m of o.msgs){if(m.w!=='c'&&w!=='t')L.push(by('모나원장 코멘트'));w=m.w==='c'?'c':'t';L.push(m.w==='c'?me(m.text):sent(m))}
+      if(o.st==='done')L.push(o.cat==='path'&&info.book&&h('a',{class:'book',href:info.book,target:'_blank',rel:'noopener'},'원장님이 쓴 책 보기'),...thanks());
+    }
+    if(d.step==='media'){
+      if(my.some(o=>o.st==='mona'))L.push(chips(['답 볼 주소 저장하기',saveLink]));
+      L.push(d.err&&guide(d.err),info.full?guide('오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.'):[my.length?by('또 물어보기'):null,menu()],privacy());
+    }else if(d.step==='opt'){const c=CAT[d.cat];
+      L.push(me(c.n),by('안내'),c.who&&guide(c.who),guide(c.q),chips(...c.o.map(([t,x])=>[t,()=>ask(d.cat,t,x)]),['직접 적을래요',()=>ask(d.cat)]),chips(['처음으로',reset,'bare']));
+    }else{const c=CAT[d.cat],busy=d.step==='sending';
+      L.push(me(busy?d.text:d.text||c.n),d.urls&&pics(d.urls,d.kind,d.dur),by('안내'),d.err&&guide(d.err),d.urls&&!busy&&guide('만 14세가 안 됐다면 보호자가 보내 주세요.'),guide(busy?'보내고 있어요.':d.busy||d.hint||'아래에 편하게 적어 주세요.'));
+      if(!busy&&!d.busy)L.push(chips([c.o.length?'다시 고르기':'처음으로',()=>{$('txt').value='';if(c.o.length){d.urls=d.blobs=null;go({step:'opt',text:'',hint:''})}else reset()},'bare']));
+    }}
+  const y=$('view').scrollTop;$('log').replaceChildren(...L.flat(9).filter(Boolean));$('view').scrollTop=y;
+  const talk=d.step==='media'&&my.length,t=$('txt');$('bar').hidden=!info||d.step==='opt'||(d.step==='media'&&!talk);
+  t.placeholder=d.step==='ask'?'여기에 적어 주세요':'메시지를 적어 주세요';t.disabled=$('send').disabled=d.step==='sending'||!!d.busy;$('add').hidden=d.step==='media';$('add').disabled=d.step==='sending'||!!d.busy;
+  const key=d.step+d.cat+(d.err||'')+(d.busy?1:0)+my.map(o=>o.ticket+o.st+o.msgs.length).join();
+  if(key!==last){last=key;if(my.length||d.step!=='media'||d.err){stick=true;requestAnimationFrame(down)}}
+}
+const down=()=>{if(stick)$('view').scrollTop=$('view').scrollHeight};
+for(const e of['load','loadedmetadata'])$('log').addEventListener(e,down,true);for(const e of['wheel','touchmove'])$('view').addEventListener(e,()=>stick=false,{passive:true});
+const go=p=>{Object.assign(draft,{err:''},p);paint()};
+const reset=()=>{draft.urls?.forEach(u=>URL.revokeObjectURL(u));draft=fresh();paint()};
+const ask=(k,text='',hint='')=>{go({step:'ask',cat:k,text,hint});$('txt').focus()};
+async function take(f){const old={text:draft.text,cat:draft.cat||'art',hint:draft.hint};go({busy:'파일을 여는 중이에요.'});const vid=f.type.startsWith('video');
+  try{const m=vid?await fromVideo(f,(i,n)=>go({busy:`동영상을 살펴보는 중이에요. ${i}/${n}`})):await fromPhoto(f);draft={...m,urls:m.blobs.map(b=>URL.createObjectURL(b)),...old,step:'ask'};paint()
+  }catch(x){draft={...fresh(),...old,step:'ask',err:x.message==='long'?`동영상이 ${mmss(x.d)}예요. 10분 안으로 잘라서 다시 올려 주세요.`:vid?'이 동영상은 열 수 없어요. 다른 동영상이나 화면을 캡처한 사진으로 올려 주세요.':'이 파일은 열 수 없어요. JPG나 PNG 사진으로 다시 올려 주세요.'};paint()}}
+const WHY={full:'오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.',too_many:'오늘 보낼 수 있는 만큼 다 보냈어요. 내일 다시 와 주세요.',bad_image:'이 사진은 보낼 수 없어요. 다른 사진으로 올려 주세요.',too_big:'사진이 너무 커요. 다른 사진으로 올려 주세요.',net:'인터넷이 끊겼어요. 확인하고 다시 눌러 주세요.'};
+async function submit(){const d=draft,late=$('txt').value.trim();if(!late)return $('txt').focus();const before=d.text;d.text=(d.text?d.text+'\n':'')+late.slice(0,1500);$('txt').value='';go({step:'sending'});
+  try{const imgs=[];for(const b of d.blobs||[])imgs.push(await b64(b));
+    const r=await call('ask',{cat:d.cat,ask:d.text,imgs,kind:d.kind,dur:d.dur||0});tickets.push(r.ticket);keep();const o={ticket:r.ticket,cat:d.cat,ask:d.text,kind:d.kind||'text',dur:d.dur||0,imgs:(d.urls||[]).map((u,i)=>({id:r.ticket+i,url:u})),msgs:[],st:'mona'};my.push(o);draft=fresh();paint();
+  }catch(e){d.step='ask';d.text=before;$('txt').value=late;d.err=WHY[e.code]||'보내지 못했어요. 다시 눌러 주세요.';paint()}}
+async function follow(){const v=$('txt').value.trim(),o=my[my.length-1];if(!v||!o)return;$('txt').value='';$('send').disabled=true;
+  try{await call('say',{ticket:o.ticket,text:v.slice(0,1500)});o.msgs.push({t:'text',text:v,w:'c',at:Date.now()});paint()}catch(e){$('txt').value=v;say(WHY[e.code]||'보내지 못했어요. 다시 눌러 주세요.')}finally{$('send').disabled=false}}
+$('add').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)take(f)};
+$('send').onclick=()=>draft.step==='ask'?submit():follow();
+$('txt').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('send').click()}};
+async function pull(){if(!tickets.length)return;const r=await call('mine',{tickets:tickets.slice(-20)});const n=r.list;if(JSON.stringify(n.map(o=>[o.ticket,o.st,o.msgs.length]))!==JSON.stringify(my.map(o=>[o.ticket,o.st,o.msgs.length]))){const more=n.some(o=>{const p=my.find(x=>x.ticket===o.ticket);return p&&p.st!==o.st&&o.st==='done'});my=n.map(o=>({...o,at:+new Date(o.at)}));tickets=tickets.filter(t=>my.some(o=>o.ticket===t));keep();if(draft.step==='media')paint();if(more)say('모나 원장님 답이 왔어요.')}}
+async function load(){offline='';paint();try{[info]=await Promise.all([call('info'),pull()]);paint()}catch{offline='열지 못했어요. 인터넷을 확인해 주세요.';info=null;paint()}}
+const tick=()=>{if(!document.hidden&&info&&draft.step!=='sending')pull().catch(()=>{})};
+setInterval(tick,20000);document.addEventListener('visibilitychange',tick);
+load();
+</script>
+</body>
+</html>
