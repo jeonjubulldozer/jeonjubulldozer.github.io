@@ -9,7 +9,7 @@
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="../c.css?v=4">
+<link rel="stylesheet" href="../c.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -27,7 +27,7 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import{$,h,say,call,CAT,icon,fromPhoto,mmss,when,pin,by,pics,sent}from'../c.js?v=4';
+import{$,h,say,call,CAT,icon,fromPhoto,mmss,when,pin,by,pics,sent}from'../c.js?v=5';
 let token='';try{token=localStorage.getItem('ask-desk')||''}catch{}
 const setToken=t=>{token=t;try{t?localStorage.setItem('ask-desk',t):localStorage.removeItem('ask-desk')}catch{}};
 const code=new URLSearchParams(location.hash.slice(1)).get('c')||'';
