@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="c.css?v=9">
+<link rel="stylesheet" href="c.css?v=10">
 </head>
 <body>
 <div id="app">
@@ -24,7 +24,7 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import{$,h,say,call,KAKAO,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js?v=9';
+import{$,h,say,call,KAKAO,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js?v=10';
 /* 내 질문표: 이 브라우저에만 있고, 주소 뒤에 붙여 저장해 둘 수도 있음 */
 let tickets=[];try{tickets=JSON.parse(localStorage.getItem('ask-tickets')||'[]')}catch{}
 const good=t=>/^[0-9a-f]{48}$/.test(t);tickets=tickets.filter(good);
@@ -45,7 +45,7 @@ const privacy=()=>KAKAO&&!my.length?h('details',{class:'pv'},h('summary',{},'개
 let here=null; // 화면이 바뀌면 맨 위로 올 곳: 방금 보낸 질문이나 새로 온 답
 function paint(){
   here=null;
-  const L=[by('모나 원장'),h('div',{class:'m'},h('p',{},h('b',{},'안녕하세요. 모나 원장입니다.')),h('p',{},'제가 경험한 것들을, 도움이 될 수 있는 분들과 편하게 나누고 싶어요.'),h('details',{class:'more'},h('summary',{},'어떤 마음으로 하냐면요'),h('p',{},'제가 뭐가 돼서 하는 건 아니에요.'),h('p',{},'제가 경험한 것 안에서 도움이 됐으면 하는 것들을 공유하고자 합니다. 나누고 싶은 고민들, 궁금한 것들을 편하게 질문해 주세요.'),h('p',{},'무료예요. 제가 직접 읽고 답해 드려요.')),h('ul',{class:'rule'},KAKAO?h('li',{},h('b',{},'익명으로 물어보세요. '),'카톡에 들어올 때 기본프로필 말고 다른 프로필을 고르면, 누구인지 저도 몰라요.'):h('li',{},h('b',{},'완전 익명이에요. '),'누가 질문했는지 저도 볼 수 없어요.'),h('li',{},h('b',{},'답을 못 드릴 수 있어요. '),'모든 질문에 답하지는 않아요.')))],d=draft;
+  const L=[by('모나 원장'),h('div',{class:'m'},h('p',{},h('b',{},'안녕하세요. 모나 원장입니다.')),h('p',{},'제가 경험한 것들을 도움이 되실 분들과 편하게 나누고 싶어요.'),h('details',{class:'more'},h('summary',{},'어떤 마음으로 하냐면요'),h('p',{},'제가 경험한 것 안에서 도움이 됐으면 하는 이야기들을 나누려고 합니다. 나누고 싶은 고민, 궁금한 것들 편하게 질문해 주세요!'),h('p',{},'무료입니다. 제가 읽고 직접 답해 드려요.')),h('ul',{class:'rule'},KAKAO?h('li',{},h('b',{},'익명으로 물어보세요. '),'카톡에 들어올 때 기본프로필 말고 다른 프로필을 고르면, 누구인지 저도 몰라요.'):h('li',{},h('b',{},'완전 익명이에요. '),'누가 질문했는지 저도 볼 수 없어요.'),h('li',{},h('b',{},'답을 못 드릴 수 있어요. '),'모든 질문에 답하지는 않아요.')))],d=draft;
   if(!info)L.push(guide(offline||'여는 중이에요.'),offline&&chips(['다시 열기',load,'go']));
   else if(only)L.splice(0,L.length,...thanks(),chips(['질문하러 가기',()=>{only=false;history.replaceState(null,'',location.pathname);paint()}]));
   else{
