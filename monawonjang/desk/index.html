@@ -115,6 +115,7 @@ async function load(){if(!token)return;offline='';try{const r=await api('list');
     const o=cur&&list.find(x=>x.id===cur),p=cur&&old?.find(x=>x.id===cur);if(!cur||!o||o.msgs.length!==p?.msgs.length||o.st!==p?.st)paint()
   }catch(e){if(e.code!=='login'&&!list){offline='열지 못했어요. 인터넷을 확인해 주세요.';paint()}}}
 const tick=()=>{if(!document.hidden&&token&&!busy)load()};setInterval(tick,20000);document.addEventListener('visibilitychange',tick);
+addEventListener('hashchange',()=>{if(/[#&]c=/.test(location.hash))location.reload()});
 paint();load();pushState().then(()=>{if(token&&!cur)paint()}).catch(()=>{});
 </script>
 </body>
