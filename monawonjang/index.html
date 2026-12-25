@@ -34,52 +34,52 @@ const fresh=()=>({step:'media',text:'',cat:'',hint:''});
 let draft=fresh(),my=[],info=null,offline='',stick=false,last='';
 
 const menu=()=>h('div',{class:'menu'},Object.keys(CAT).map(k=>h('button',{onclick:()=>k==='etc'?ask(k):go({step:'opt',cat:k,text:'',hint:''})},icon(k),h('span',{},CAT[k].n,CAT[k].s&&h('small',{},CAT[k].s)))));
-const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},'답을 못 드릴 수도 있어요.')))};
+const status=o=>{const a=o.cat==='art'||o.cat==='kid'&&o.imgs.length>0,wait=o.st==='mona';return h('div',{class:'m st'+(wait?'':' end')},h('i'),h('span',{},wait?`전송되었습니다. 모나 원장님의 ${a?'검수를':'답을'} 기다리고 있습니다`:o.st==='skip'?'이번에는 답을 드리지 못했어요':a?'모나 원장님 검수가 끝났습니다':'모나 원장님이 답을 보냈습니다',wait&&h('small',{},'답이 오면 여기에 나와요. 다시 들어와서 봐 주세요. 답을 못 드릴 수도 있어요.')))};
 const GIFT=[['고마워요','100원'],['힘내세요','1,000원'],['응원해요','5,000원']];
 const thanks=(t='고마우면 후원하기')=>info.gifts.every(Boolean)?[by(t),h('div',{class:'gift'},GIFT.map(([t,w],i)=>h('a',{href:info.gifts[i],target:'_blank',rel:'noopener'},h('b',{},t),w))),info.gifts.some(g=>/kakaopay/.test(g))&&h('p',{class:'note give'},'이름을 숨기고 싶으면 보내는 사람 이름을 바꿔서 보내 주세요. 어떤 질문을 했는지는 저도 알 수 없어요.')]:[];
 const privacy=()=>h('details',{class:'pv'},h('summary',{},'개인정보 안내'),h('p',{},'받는 것: 적어 주신 글과 올려 주신 사진이나 동영상 장면. 이름과 연락처는 받지 않아요.'),h('p',{},'같은 곳에서 너무 많이 보내는 걸 막으려고, 접속 주소를 알아볼 수 없게 바꿔서 이틀쯤 보관해요. 원장님 화면에는 안 보여요.'),h('p',{},'쓰는 곳: 질문에 답을 드리는 데만 쓰고, 다른 사람에게 보여 주지 않아요.'),h('p',{},'보관: 6개월이 지나면 자동으로 지워요. 그 전에 지우고 싶으면 아래로 알려 주세요.'),h('p',{},'보관하는 곳: Supabase(서울).'),h('p',{},'만 14세가 안 됐다면 보호자가 보내 주세요.'),h('p',{},'문의: ',h('a',{class:'link',href:'https://www.instagram.com/biumcheum.art.official',target:'_blank',rel:'noopener'},'인스타그램 @biumcheum.art.official')));
-async function saveLink(){const u=location.origin+location.pathname+'#'+tickets[tickets.length-1];
-  try{if(navigator.share)await navigator.share({title:'내 질문과 답',url:u});else{await navigator.clipboard.writeText(u);say('주소를 복사했어요. 이 주소로 다시 들어오면 답을 볼 수 있어요.')}}catch(e){if(e?.name!=='AbortError'){history.replaceState(null,'','#'+tickets[tickets.length-1]);say('지금 화면 주소를 저장해 두면 돼요.')}}}
-
+let here=null; // 화면이 바뀌면 맨 위로 올 곳: 방금 보낸 질문이나 새로 온 답
 function paint(){
+  here=null;
   const L=[by('모나 원장'),h('div',{class:'m'},h('p',{},h('b',{},'안녕하세요. 모나 원장입니다.')),h('p',{},'‘뭐든 물어보세요’는 무료 서비스입니다. 제가 직접 보고 코멘트를 보내 드려요.'),h('ul',{class:'rule'},h('li',{},h('b',{},'완전 익명이에요. '),'누가 질문했는지 저도 볼 수 없어요.'),h('li',{},h('b',{},'답을 못 드릴 수 있어요. '),'모든 질문에 답하지는 않아요.')))],d=draft;
   if(!info)L.push(guide(offline||'여는 중이에요.'),offline&&chips(['다시 열기',load,'go']));
   else{
     const paid=my.filter(o=>o.st==='done').pop(); // 후원 버튼은 한 번만: 마지막 답 밑, 답이 없으면 맨 아래
     for(const o of my){
-      L.push(o.imgs.length&&pics(o.imgs.map(pin),o.kind,o.dur),o.ask&&me(o.ask),by('안내'),status(o));
-      let w='';for(const m of o.msgs){if(m.w!=='c'&&w!=='t')L.push(by('모나원장 코멘트'));w=m.w==='c'?'c':'t';L.push(m.w==='c'?me(m.text):sent(m))}
+      const top=o.imgs.length?pics(o.imgs.map(pin),o.kind,o.dur):me(o.ask);here=o.imgs.length?null:top;L.push(top);if(o.imgs.length&&o.ask)L.push(here=me(o.ask));L.push(by('안내'),status(o));
+      let w='';for(const m of o.msgs){if(m.w!=='c'&&w!=='t')L.push(here=by('모나원장 코멘트'));w=m.w==='c'?'c':'t';const x=m.w==='c'?me(m.text):sent(m);if(w==='c')here=x;L.push(x)}
       if(o.st==='done')L.push(o.cat==='path'&&info.book&&h('a',{class:'book',href:info.book,target:'_blank',rel:'noopener'},'원장님이 쓴 책 보기'),...(o===paid?thanks():[]));
     }
     if(d.step==='media'){
-      if(my.some(o=>o.st==='mona'))L.push(chips(['답 볼 주소 저장하기',saveLink]));
-      L.push(d.err&&guide(d.err),info.full?guide('오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.'):[my.length?by('또 물어보기'):null,menu()],...(paid?[]:thanks('모나 원장 후원하기')),privacy());
-    }else if(d.step==='opt'){const c=CAT[d.cat];
+      const open=!my.length||d.more; // 보낸 뒤에는 메뉴를 접어서, 보낸 질문과 상태가 바로 보이게
+      L.push(d.err&&guide(d.err),!open?chips(['또 물어보기',()=>go({more:true})]):info.full?guide('오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.'):[my.length?here=by('또 물어보기'):null,menu()],...(paid?[]:thanks('모나 원장 후원하기')),privacy());
+    }else if(d.step==='opt'){const c=CAT[d.cat];here=null;
       L.push(me(c.n),by('안내'),c.who&&h('div',{class:'m who'},h('b',{},'모나 원장'),h('p',{},c.who)),guide(c.q),chips(...c.o.map(([t,x])=>[t,()=>ask(d.cat,t,x)]),['직접 적을래요',()=>ask(d.cat)]),chips(['처음으로',reset,'bare']));
-    }else{const c=CAT[d.cat],busy=d.step==='sending';
+    }else{const c=CAT[d.cat],busy=d.step==='sending';here=null;
       L.push(me(busy?d.text:d.text||c.n),d.urls&&pics(d.urls,d.kind,d.dur),by('안내'),d.err&&guide(d.err),d.urls&&!busy&&guide('만 14세가 안 됐다면 보호자가 보내 주세요.'),guide(busy?'보내고 있어요.':d.busy||d.hint||'아래에 편하게 적어 주세요.'));
       if(!busy&&!d.busy)L.push(h('p',{class:'note give'},'익명으로 보내져요. 답을 못 드릴 수도 있어요.'),chips([c.o.length?'다시 고르기':'처음으로',()=>{$('txt').value='';if(c.o.length){d.urls=d.blobs=null;go({step:'opt',text:'',hint:''})}else reset()},'bare']));
     }}
   const y=$('view').scrollTop;$('log').replaceChildren(...L.flat(9).filter(Boolean));$('view').scrollTop=y;
-  const talk=d.step==='media'&&my.length,t=$('txt');$('bar').hidden=!info||d.step==='opt'||(d.step==='media'&&!talk);
+  const talk=d.step==='media'&&my.length&&!d.more,t=$('txt');$('bar').hidden=!info||d.step==='opt'||(d.step==='media'&&!talk);
   t.placeholder=d.step==='ask'?'여기에 적어 주세요':'메시지를 적어 주세요';t.disabled=$('send').disabled=d.step==='sending'||!!d.busy;$('add').hidden=d.step==='media';$('add').disabled=d.step==='sending'||!!d.busy;
-  const key=d.step+d.cat+(d.err||'')+(d.busy?1:0)+my.map(o=>o.ticket+o.st+o.msgs.length).join();
+  const key=d.step+d.cat+(d.more?'+':'')+(d.err||'')+(d.busy?1:0)+my.map(o=>o.ticket+o.st+o.msgs.length).join();
   if(key!==last){last=key;if(my.length||d.step!=='media'||d.err){stick=true;requestAnimationFrame(down)}}
 }
-const down=()=>{if(stick)$('view').scrollTop=$('view').scrollHeight};
+const down=()=>{if(!stick)return;const v=$('view');v.scrollTop=here?.isConnected?v.scrollTop+here.getBoundingClientRect().top-v.getBoundingClientRect().top-14:v.scrollHeight};
+window.visualViewport?.addEventListener('resize',()=>requestAnimationFrame(down)); // 자판이 닫힌 뒤에 한 번 더
 for(const e of['load','loadedmetadata'])$('log').addEventListener(e,down,true);for(const e of['wheel','touchmove'])$('view').addEventListener(e,()=>stick=false,{passive:true});
 const go=p=>{Object.assign(draft,{err:''},p);paint()};
-const reset=()=>{draft.urls?.forEach(u=>URL.revokeObjectURL(u));draft=fresh();paint()};
+const reset=()=>{draft.urls?.forEach(u=>URL.revokeObjectURL(u));draft=fresh();draft.more=true;paint()};
 const ask=(k,text='',hint='')=>{go({step:'ask',cat:k,text,hint});$('txt').focus()};
 async function take(f){const old={text:draft.text,cat:draft.cat||'art',hint:draft.hint};go({busy:'파일을 여는 중이에요.'});const vid=f.type.startsWith('video');
   try{const m=vid?await fromVideo(f,(i,n)=>go({busy:`동영상을 살펴보는 중이에요. ${i}/${n}`})):await fromPhoto(f);draft={...m,urls:m.blobs.map(b=>URL.createObjectURL(b)),...old,step:'ask'};paint()
   }catch(x){draft={...fresh(),...old,step:'ask',err:x.message==='long'?`동영상이 ${mmss(x.d)}예요. 10분 안으로 잘라서 다시 올려 주세요.`:vid?'이 동영상은 열 수 없어요. 다른 동영상이나 화면을 캡처한 사진으로 올려 주세요.':'이 파일은 열 수 없어요. JPG나 PNG 사진으로 다시 올려 주세요.'};paint()}}
 const WHY={full:'오늘 받을 수 있는 질문이 모두 찼어요. 내일 다시 와 주세요.',too_many:'오늘 보낼 수 있는 만큼 다 보냈어요. 내일 다시 와 주세요.',bad_image:'이 사진은 보낼 수 없어요. 다른 사진으로 올려 주세요.',too_big:'사진이 너무 커요. 다른 사진으로 올려 주세요.',net:'인터넷이 끊겼어요. 확인하고 다시 눌러 주세요.'};
-async function submit(){const d=draft,late=$('txt').value.trim();if(!late)return $('txt').focus();const before=d.text;d.text=(d.text?d.text+'\n':'')+late.slice(0,1500);$('txt').value='';go({step:'sending'});
+async function submit(){const d=draft,late=$('txt').value.trim();if(!late)return $('txt').focus();const before=d.text;d.text=(d.text?d.text+'\n':'')+late.slice(0,1500);$('txt').value='';$('txt').blur();go({step:'sending'});
   try{const imgs=[];for(const b of d.blobs||[])imgs.push(await b64(b));
     const r=await call('ask',{cat:d.cat,ask:d.text,imgs,kind:d.kind,dur:d.dur||0});tickets.push(r.ticket);keep();const o={ticket:r.ticket,cat:d.cat,ask:d.text,kind:d.kind||'text',dur:d.dur||0,imgs:(d.urls||[]).map((u,i)=>({id:r.ticket+i,url:u})),msgs:[],st:'mona'};my.push(o);draft=fresh();paint();
   }catch(e){d.step='ask';d.text=before;$('txt').value=late;d.err=WHY[e.code]||'보내지 못했어요. 다시 눌러 주세요.';paint()}}
-async function follow(){const v=$('txt').value.trim(),o=my[my.length-1];if(!v||!o)return;$('txt').value='';$('send').disabled=true;
+async function follow(){const v=$('txt').value.trim(),o=my[my.length-1];if(!v||!o)return;$('txt').value='';$('txt').blur();$('send').disabled=true;
   try{await call('say',{ticket:o.ticket,text:v.slice(0,1500)});o.msgs.push({t:'text',text:v,w:'c',at:Date.now()});paint()}catch(e){$('txt').value=v;say(WHY[e.code]||'보내지 못했어요. 다시 눌러 주세요.')}finally{$('send').disabled=false}}
 $('add').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)take(f)};
