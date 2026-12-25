@@ -14,7 +14,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="../c.css?v=10">
+<link rel="stylesheet" href="../c.css?v=11">
 <style>
 body{overflow:auto}
 main.t{display:block;max-width:420px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
@@ -23,23 +23,25 @@ main.t{display:block;max-width:420px;margin:0 auto;padding:calc(36px + env(safe-
 .t nav{display:grid;gap:12px;margin:24px 0 18px}
 .t nav a{display:flex;justify-content:space-between;align-items:center;min-height:68px;padding:0 22px;border:1px solid var(--sage);border-radius:18px;background:var(--card);color:var(--sage);text-decoration:none;font-weight:700;font-size:20px}
 .t nav b{font:400 28px/1 var(--hand);color:var(--ink)}
+.t .hi{color:var(--ink);font-size:17px}.t .hi+.hi{margin-top:4px}
 .t small{display:block;color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
 <main class="t">
 <h1>고마우면 후원하기</h1>
-<p>누르면 카카오페이가 바로 열려요.</p>
+<p class="hi">이야기 나눠 주셔서 감사합니다. 조금이라도 도움이 되셨다면, 고마운 마음만큼 눌러 주세요.</p>
+<p class="hi">안 하셔도 정말 괜찮아요!</p>
 <nav>
 <a href="https://qr.kakaopay.com/2810060110000095322341113200000"><b>고마워요</b>100원</a>
 <a href="https://qr.kakaopay.com/2810060110000095322341111f400000"><b>힘내세요</b>1,000원</a>
 <a href="https://qr.kakaopay.com/2810060110000095322341119c400000"><b>응원해요</b>5,000원</a>
 </nav>
-<small>이름을 숨기고 싶으면 보내는 사람 이름을 바꿔서 보내 주세요. 안 하셔도 정말 괜찮아요!</small>
+<small>누르면 카카오페이가 열려요. 이름을 숨기고 싶으면 보내는 사람 이름을 바꿔서 보내 주세요.</small>
 </main>
 <script type="module">
 /* 버튼은 바로 보이고, 원장 설정에서 링크가 바뀌었으면 조용히 바꿔 끼움 */
-import{call}from'../c.js?v=10';
+import{call}from'../c.js?v=11';
 call('info').then(r=>{if(r.gifts?.every(Boolean))document.querySelectorAll('nav a').forEach((a,i)=>a.href=r.gifts[i])}).catch(()=>{});
 </script>
 </body>

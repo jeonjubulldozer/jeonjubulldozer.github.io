@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="c.css?v=10">
+<link rel="stylesheet" href="c.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -24,7 +24,7 @@
 </div>
 <div id="toast" role="status" hidden></div>
 <script type="module">
-import{$,h,say,call,KAKAO,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js?v=10';
+import{$,h,say,call,KAKAO,CAT,icon,fromPhoto,fromVideo,b64,mmss,pin,by,guide,me,chips,pics,sent}from'./c.js?v=11';
 /* 내 질문표: 이 브라우저에만 있고, 주소 뒤에 붙여 저장해 둘 수도 있음 */
 let tickets=[];try{tickets=JSON.parse(localStorage.getItem('ask-tickets')||'[]')}catch{}
 const good=t=>/^[0-9a-f]{48}$/.test(t);tickets=tickets.filter(good);
