@@ -14,7 +14,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap">
-<link rel="stylesheet" href="../c.css?v=12">
+<link rel="stylesheet" href="../c.css?v=13">
 <style>
 body{overflow:auto}
 main.t{display:block;max-width:420px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom))}
@@ -41,7 +41,7 @@ main.t{display:block;max-width:420px;margin:0 auto;padding:calc(36px + env(safe-
 </main>
 <script type="module">
 /* 버튼은 바로 보이고, 원장 설정에서 링크가 바뀌었으면 조용히 바꿔 끼움 */
-import{call}from'../c.js?v=12';
+import{call}from'../c.js?v=13';
 call('info').then(r=>{if(r.gifts?.every(Boolean))document.querySelectorAll('nav a').forEach((a,i)=>a.href=r.gifts[i])}).catch(()=>{});
 </script>
 </body>
